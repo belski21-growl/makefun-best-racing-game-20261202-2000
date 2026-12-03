@@ -1,3 +1,10 @@
+// TIDELINE: RISING CIRCUIT — a 2.5D isometric coastal arcade racer.
+// Six cars line up on one tide-cut circuit, three laps to the flag. The sea breathes: the
+// dynamic tide widens and narrows the racing line lap by lap, so the fast line is never the
+// same twice. Drift to carry speed through the hairpins, spend the boost it earns, and tuck
+// into the drafting pocket behind a rival before you pull out to pass. The cover screenshot
+// is submit-1-go.png: the pack frozen on the grid at the GO! start, tide already turning.
+//
 // A working best-game-01 entry (Node 22, standard library only): the game is this directory's
 // game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
 // modules, no library and no network request), and the program hands it in. It copies game/ and
@@ -18,6 +25,9 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
 import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTES, INDEX_HTML_MAX_BYTES, type DossierCaps } from './vendor/makefun-game.ts';
+
+// The entry's title, as the judge should read it.
+const TIDELINE_TITLE = "TIDELINE: RISING CIRCUIT";
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
@@ -43,6 +53,7 @@ try {
     join(out, 'dossier.json'),
     buildDossier(out, caps),
   );
+  console.log(`${TIDELINE_TITLE} handed in: dossier.json written to ${out}, cover submit-1-go.png (GO! start).`);
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   // buildDossier stops at its first refusal; print every one, each path with the cap it is over, and exit 1. The
