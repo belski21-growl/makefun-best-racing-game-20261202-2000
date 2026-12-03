@@ -1,0 +1,444 @@
+:root {
+  --ink: #f1fbff;
+  --dim: #a8c2c8;
+  --dim2: #7e999f;
+  --gold: #ffc061;
+  --cyan: #57ecdf;
+  --coral: #ff7a5c;
+  --tide: #63c8ff;
+  --panel: rgba(7, 18, 24, 0.86);
+  --edge: rgba(140, 224, 234, 0.34);
+
+  /* FONT FAMILIES — one per HUD category, per the TEXT RULES. */
+  --stat: "Nimbus Mono PS", "DejaVu Sans Mono", monospace;   /* numbers, clocks */
+  --tech: "DejaVu Sans Mono", monospace;                     /* small technical labels */
+  --disp: "URW Gothic", "Nimbus Sans Narrow", "DejaVu Sans", sans-serif; /* messages, big titles */
+  --sans: "Nimbus Sans", "DejaVu Sans", sans-serif;          /* objective, forecast */
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0; padding: 0; height: 100%; overflow: hidden;
+  background: #050c10;
+  font-family: var(--sans);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+#stage { position: relative; width: 1280px; height: 720px; margin: 0 auto; }
+#game { display: block; width: 1280px; height: 720px; }
+
+#hud {
+  position: absolute; inset: 0; pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- shared panel shell (each panel overrides shape + skin) ---------- */
+.panel {
+  position: absolute;
+  border-radius: 4px;
+  box-shadow:
+    0 6px 22px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(3px);
+}
+
+.panel-tag {
+  display: flex; align-items: center; gap: 6px;
+  font-family: var(--tech); font-size: 11.5px; font-weight: bold;
+  letter-spacing: 2.4px; color: var(--accent, var(--cyan));
+  text-transform: uppercase;
+}
+.ic { width: 15px; height: 15px; flex: 0 0 auto; display: block; }
+
+/* =========================================================
+   1. POSITION — TOWER: cut corner, checkered flag mast, gold
+   ========================================================= */
+.pos-panel {
+  left: 18px; top: 16px; width: 216px;
+  padding: 9px 14px 12px 28px;
+  --accent: var(--gold);
+  border-radius: 0 2px 6px 0;
+  border: 1px solid rgba(255, 192, 97, 0.60);
+  border-left: 3px solid var(--gold);
+  background:
+    linear-gradient(100deg, rgba(64, 46, 14, 0.95), rgba(14, 20, 22, 0.93) 58%);
+  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%);
+}
+/* checkered flag mast on the left edge */
+.pos-panel::before {
+  content: ""; position: absolute; left: 8px; top: 0; bottom: 0; width: 9px;
+  background: repeating-conic-gradient(#e9eef0 0% 25%, #12181c 0% 50%) 0 0 / 9px 9px;
+  opacity: 0.62;
+  border-right: 1px solid rgba(255, 192, 97, 0.30);
+}
+/* tower beacon lamp */
+.pos-panel::after {
+  content: ""; position: absolute; top: 8px; right: 11px;
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 10px rgba(255, 192, 97, 0.95);
+}
+.pos-mast { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.pos-bay { font-family: var(--tech); font-size: 9.5px; letter-spacing: 1.4px; color: rgba(255, 192, 97, 0.55); }
+.pos-line { display: flex; align-items: flex-end; gap: 3px; margin-top: 1px; }
+.pos-p {
+  font-family: var(--tech); font-size: 15px; font-weight: bold;
+  color: var(--gold); opacity: 0.75; padding-bottom: 13px;
+}
+.pos-num {
+  font-family: var(--stat); font-size: 50px; line-height: 0.84; font-weight: bold;
+  color: var(--gold); text-shadow: 0 0 16px rgba(255, 192, 97, 0.5);
+}
+.pos-den { font-family: var(--stat); font-size: 20px; color: var(--dim); padding-bottom: 6px; }
+.driver-tag {
+  margin-top: 7px; padding-top: 6px;
+  border-top: 1px solid rgba(255, 192, 97, 0.24);
+  font-family: var(--tech); font-size: 11px; letter-spacing: 0.8px; color: #cbdcdf;
+}
+.driver-tag b { color: #fff; letter-spacing: 1.2px; }
+.objective {
+  margin-top: 5px;
+  font-family: var(--sans); font-size: 12px; font-weight: bold;
+  letter-spacing: 0.4px; color: var(--cyan);
+}
+
+/* =========================================================
+   2. LAP/TIMER — TIMING BOARD: segmented clock, pip strip
+   ========================================================= */
+.lap-panel {
+  left: 50%; transform: translateX(-50%); top: 12px;
+  min-width: 378px; padding: 5px 22px 9px; text-align: center;
+  --accent: var(--cyan);
+  border-radius: 3px;
+  border: 1px solid rgba(87, 236, 223, 0.60);
+  background:
+    linear-gradient(180deg, rgba(10, 46, 54, 0.96), rgba(4, 13, 17, 0.94));
+  box-shadow:
+    0 6px 22px rgba(0, 0, 0, 0.6),
+    inset 0 0 26px rgba(87, 236, 223, 0.10),
+    inset 0 0 0 1px rgba(87, 236, 223, 0.06);
+}
+/* segmented LED strip along the top bezel */
+.lap-panel::before {
+  content: ""; position: absolute; left: 14px; right: 14px; top: 0; height: 2px;
+  background: repeating-linear-gradient(90deg, var(--cyan) 0 13px, transparent 13px 21px);
+  opacity: 0.38;
+}
+/* board screws */
+.lap-panel::after {
+  content: ""; position: absolute; inset: 3px;
+  border-radius: 2px;
+  background:
+    radial-gradient(circle at 0 0, rgba(220, 250, 250, 0.55) 0 1.6px, transparent 2.2px) 0 0 / 100% 100% no-repeat,
+    radial-gradient(circle at 100% 0, rgba(220, 250, 250, 0.55) 0 1.6px, transparent 2.2px) 100% 0 / 100% 100% no-repeat,
+    radial-gradient(circle at 0 100%, rgba(220, 250, 250, 0.55) 0 1.6px, transparent 2.2px) 0 100% / 100% 100% no-repeat,
+    radial-gradient(circle at 100% 100%, rgba(220, 250, 250, 0.55) 0 1.6px, transparent 2.2px) 100% 100% / 100% 100% no-repeat;
+  pointer-events: none;
+}
+.board-rail { display: flex; align-items: center; gap: 7px; margin: 0 -6px 3px; }
+.board-rail b { font-family: var(--tech); font-size: 9px; letter-spacing: 4px; color: rgba(87, 236, 223, 0.55); }
+.board-rail i {
+  flex: 1; height: 1px;
+  background: repeating-linear-gradient(90deg, rgba(87, 236, 223, 0.42) 0 5px, transparent 5px 10px);
+}
+.lap-line { display: flex; align-items: baseline; justify-content: center; gap: 7px; }
+.lap-kicker { font-family: var(--tech); font-size: 11px; letter-spacing: 3px; color: var(--dim); font-weight: bold; }
+.lap-num { font-family: var(--disp); font-size: 34px; font-weight: bold; line-height: 1; color: #fff; }
+.lap-den { font-family: var(--stat); font-size: 17px; color: var(--dim); }
+.lap-sep { width: 1px; height: 22px; background: rgba(87, 236, 223, 0.32); margin: 0 10px; }
+.tick {
+  font-family: var(--stat); font-size: 26px; font-weight: bold;
+  color: #eafffd; letter-spacing: 1.5px;
+  padding: 0 8px; border-radius: 2px;
+  background: linear-gradient(180deg, rgba(87, 236, 223, 0.13), rgba(87, 236, 223, 0.03));
+  border: 1px solid rgba(87, 236, 223, 0.22);
+  text-shadow: 0 0 10px rgba(87, 236, 223, 0.65);
+}
+.cp-strip {
+  display: flex; gap: 4px; margin-top: 6px;
+  padding-top: 5px; border-top: 1px solid rgba(87, 236, 223, 0.14);
+}
+.cp-strip i { flex: 1; height: 5px; background: rgba(87, 236, 223, 0.16); }
+.cp-strip i.on { background: var(--cyan); box-shadow: 0 0 8px rgba(87, 236, 223, 0.8); }
+
+/* =========================================================
+   3. TIDE — GAUGE: vertical water column, wave, blue
+   ========================================================= */
+.tide-panel {
+  right: 18px; top: 16px; width: 276px; padding: 9px 12px 10px;
+  --accent: var(--tide);
+  border-radius: 4px 4px 4px 20px;
+  border: 1px solid rgba(99, 200, 255, 0.60);
+  background: linear-gradient(158deg, rgba(12, 46, 68, 0.95), rgba(6, 18, 30, 0.93));
+  box-shadow:
+    0 6px 22px rgba(0, 0, 0, 0.55),
+    inset 0 0 26px rgba(99, 200, 255, 0.08);
+}
+.tide-body { display: flex; gap: 10px; align-items: stretch; }
+.tide-main { flex: 1; min-width: 0; }
+.tide-col { width: 42px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.tide-mark { font-family: var(--tech); font-size: 9.5px; font-weight: bold; color: rgba(99, 200, 255, 0.62); line-height: 1; }
+.tide-gauge-label { font-family: var(--tech); font-size: 8px; letter-spacing: 1.6px; color: rgba(99, 200, 255, 0.42); }
+/* the tank: vertical water column */
+.tide-tube {
+  position: relative; flex: 1; width: 22px; min-height: 72px;
+  border: 1px solid rgba(99, 200, 255, 0.45);
+  border-radius: 11px;
+  background:
+    repeating-linear-gradient(180deg, rgba(99, 200, 255, 0.22) 0 1px, transparent 1px 11px),
+    rgba(4, 16, 26, 0.9);
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.75);
+  overflow: hidden;
+}
+.tide-tube i {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 20%;
+  background: linear-gradient(180deg, #8fe8ff, #1b7fb0 70%, #0d5b81);
+  transition: height 0.5s linear;
+  box-shadow: 0 0 10px rgba(99, 200, 255, 0.65);
+}
+/* foam line on the water surface */
+.tide-tube i::before {
+  content: ""; position: absolute; left: -2px; right: -2px; top: -2px; height: 4px;
+  border-radius: 2px; background: rgba(230, 250, 255, 0.9);
+}
+.tide-tube em {
+  position: absolute; left: 0; right: 0; top: 50%; height: 1px;
+  background: rgba(255, 255, 255, 0.42);
+}
+.tide-head {
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--disp); font-size: 19px; font-weight: bold;
+  letter-spacing: 1.4px; color: #dff6ff;
+}
+.tide-ic { width: 24px; height: 24px; color: var(--tide); filter: drop-shadow(0 0 6px rgba(99, 200, 255, 0.6)); }
+.tide-forecast {
+  font-family: var(--sans); font-size: 12px; line-height: 1.32;
+  color: #e2f4f8; letter-spacing: 0.1px; margin-top: 6px;
+}
+.tide-meta {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-top: 6px; font-family: var(--tech); font-size: 11px;
+  letter-spacing: 1.1px; color: var(--dim2);
+}
+.tide-meta span:first-child { color: var(--gold); font-size: 15px; font-weight: bold; }
+
+/* =========================================================
+   4. TRACK MAP — DASHBOARD SCREEN: brackets, glow, bezel
+   ========================================================= */
+.map-panel {
+  left: 18px; bottom: 16px; width: 250px; padding: 10px 11px 8px;
+  --accent: #6ff0a8;
+  border-radius: 2px;
+  border: 1px solid rgba(111, 240, 168, 0.55);
+  background: linear-gradient(180deg, rgba(8, 36, 27, 0.94), rgba(4, 14, 10, 0.95));
+  box-shadow:
+    0 8px 26px rgba(0, 0, 0, 0.6),
+    inset 0 0 26px rgba(111, 240, 168, 0.07);
+}
+/* corner brackets (top-left / bottom-right) */
+.map-panel::before {
+  content: ""; position: absolute; left: 4px; top: 4px; width: 16px; height: 16px;
+  border-left: 2px solid #6ff0a8; border-top: 2px solid #6ff0a8;
+  opacity: 0.8;
+}
+.map-panel::after {
+  content: ""; position: absolute; right: 4px; bottom: 4px; width: 16px; height: 16px;
+  border-right: 2px solid #6ff0a8; border-bottom: 2px solid #6ff0a8;
+  opacity: 0.8;
+}
+.map-head {
+  display: flex; align-items: center; gap: 6px;
+  font-family: var(--tech); font-size: 11.5px; font-weight: bold;
+  letter-spacing: 2.4px; color: #6ff0a8; margin-bottom: 5px;
+}
+.map-live {
+  margin-left: auto; font-size: 8.5px; letter-spacing: 1.6px;
+  padding: 0 4px; border: 1px solid rgba(111, 240, 168, 0.42); border-radius: 2px;
+  color: #6ff0a8; background: rgba(111, 240, 168, 0.08);
+}
+.map-wrap {
+  position: relative;
+  border: 1px solid rgba(111, 240, 168, 0.30);
+  border-radius: 2px;
+  background: radial-gradient(ellipse at 50% 42%, rgba(20, 72, 56, 0.55), rgba(2, 10, 12, 0.9));
+  padding: 3px;
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.75);
+}
+.map-wrap::before {
+  content: ""; position: absolute; left: 4px; bottom: 4px; width: 12px; height: 12px;
+  border-left: 2px solid rgba(111, 240, 168, 0.85); border-bottom: 2px solid rgba(111, 240, 168, 0.85);
+}
+.map-wrap::after {
+  content: ""; position: absolute; right: 4px; top: 4px; width: 12px; height: 12px;
+  border-right: 2px solid rgba(111, 240, 168, 0.85); border-top: 2px solid rgba(111, 240, 168, 0.85);
+}
+#minimap {
+  display: block; width: 228px; height: 196px;
+  filter: drop-shadow(0 0 3px rgba(111, 240, 168, 0.55));
+}
+.map-label { font-family: var(--tech); font-size: 11px; letter-spacing: 1.7px; color: var(--dim); text-align: center; margin-top: 4px; }
+
+/* =========================================================
+   5. SPEED — ANALOG HALF-CIRCLE SPEEDOMETER (pod shell)
+   ========================================================= */
+.speed-panel {
+  left: 50%; transform: translateX(-50%); bottom: 16px; width: 336px;
+  padding: 6px 16px 9px;
+  --accent: var(--coral);
+  border-radius: 104px 104px 8px 8px / 66px 66px 8px 8px;
+  border: 1px solid rgba(255, 122, 92, 0.45);
+  border-top: 2px solid rgba(255, 122, 92, 0.70);
+  background: radial-gradient(ellipse at 50% 8%, rgba(84, 32, 20, 0.95), rgba(20, 8, 6, 0.94) 64%);
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.62),
+    inset 0 10px 30px rgba(255, 122, 92, 0.12);
+}
+.dial-wrap { position: relative; height: 92px; margin-top: 0; }
+.dial {
+  position: absolute; left: 50%; top: 0; transform: translateX(-50%);
+  width: 162px; height: auto; overflow: visible;
+}
+.dial-track { fill: none; stroke: rgba(255, 180, 140, 0.16); stroke-width: 16; stroke-linecap: round; }
+.dial-arc {
+  fill: none; stroke: url(#dialGrad); stroke-width: 16; stroke-linecap: round;
+  filter: drop-shadow(0 0 5px rgba(255, 122, 92, 0.55));
+}
+#hudTicks line { stroke: rgba(200, 240, 242, 0.40); }
+#hudTicks line.major { stroke: rgba(235, 253, 251, 0.90); }
+#hudDialLabels text {
+  fill: rgba(170, 206, 210, 0.85); font-family: var(--tech); font-size: 8px;
+  text-anchor: middle; letter-spacing: 0.2px;
+}
+.needle { fill: #ff8a63; filter: drop-shadow(0 0 5px rgba(255, 122, 92, 0.9)); }
+.hub { fill: #241008; stroke: var(--coral); stroke-width: 2; }
+.hub-dot { fill: var(--coral); }
+#hudNeedle { transition: transform 0.10s linear; }
+
+.speed-line { display: flex; align-items: flex-end; justify-content: center; gap: 9px; margin-top: 1px; }
+.speed-num {
+  font-family: var(--stat); font-size: 42px; line-height: 0.86; font-weight: bold;
+  color: #fff; letter-spacing: -1px;
+  text-shadow: 0 0 14px rgba(255, 122, 92, 0.55), 0 2px 0 rgba(0, 0, 0, 0.7);
+}
+.speed-side { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding-bottom: 4px; }
+.speed-unit { font-family: var(--tech); font-size: 10.5px; font-weight: bold; letter-spacing: 2.4px; color: var(--dim); }
+.gear {
+  display: flex; align-items: baseline; gap: 5px;
+  border-left: 1px solid rgba(255, 122, 92, 0.35); padding-left: 8px;
+}
+.gear em { font-family: var(--tech); font-size: 10.5px; font-style: normal; letter-spacing: 1.6px; color: var(--dim2); }
+.gear b { font-family: var(--disp); font-size: 23px; font-weight: bold; color: var(--gold); line-height: 1; }
+.meter-row { display: flex; align-items: center; gap: 8px; margin-top: 5px; }
+.meter-k { font-family: var(--tech); font-size: 11px; font-weight: bold; letter-spacing: 2px; color: var(--cyan); width: 46px; }
+.meter-k.hot { color: var(--coral); }
+.meter { flex: 1; height: 7px; background: rgba(120, 210, 220, 0.16); border-radius: 4px; overflow: hidden; }
+.meter i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #2ec9c6, #7ff0e4); }
+.meter i.hot { background: linear-gradient(90deg, #ff7a2b, #ffd45c); }
+.meter-v { font-family: var(--stat); font-size: 12.5px; font-weight: bold; color: #d4ecee; width: 40px; text-align: right; }
+
+/* =========================================================
+   6. GRIP/DRAFT — TIRE: tread strip edges, tread grip bar
+   ========================================================= */
+.grip-panel {
+  right: 18px; bottom: 16px; width: 242px; padding: 9px 14px 11px 26px;
+  --accent: var(--gold);
+  border-radius: 14px;
+  border: 1px solid rgba(255, 192, 97, 0.55);
+  background: linear-gradient(155deg, rgba(48, 36, 18, 0.95), rgba(12, 14, 16, 0.93));
+  box-shadow:
+    0 6px 22px rgba(0, 0, 0, 0.58),
+    inset 0 0 22px rgba(255, 192, 97, 0.06);
+}
+/* tyre tread blocks down the left flank */
+.grip-panel::before {
+  content: ""; position: absolute; left: 4px; top: 7px; bottom: 7px; width: 12px;
+  border-radius: 5px;
+  background: repeating-linear-gradient(180deg,
+    rgba(255, 192, 97, 0.62) 0 7px, rgba(0, 0, 0, 0.55) 7px 12px);
+  opacity: 0.75;
+}
+.grip-head {
+  display: flex; justify-content: space-between; align-items: center;
+  font-family: var(--tech); font-size: 13px; font-weight: bold;
+  letter-spacing: 0.9px; color: #e6f6f8;
+}
+.grip-surf { display: flex; align-items: center; gap: 7px; }
+.grip-surf .ic { width: 18px; height: 18px; color: var(--gold); }
+.grip-val { font-family: var(--stat); font-size: 19px; font-weight: bold; color: var(--gold); }
+.grip-bar {
+  position: relative; height: 11px; margin: 8px 0 9px;
+  background: rgba(255, 192, 97, 0.12);
+  border-radius: 2px; overflow: hidden;
+}
+.grip-bar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #ffb44a, #ffd45c); transition: width 0.25s; }
+/* tread grooves carved over the grip bar */
+.grip-bar::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(90deg,
+    transparent 0 9px, rgba(0, 0, 0, 0.55) 9px 13px);
+}
+.grip-foot { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.draft {
+  display: inline-flex; align-items: center;
+  font-family: var(--tech); font-size: 11px; font-weight: bold;
+  letter-spacing: 1.2px; color: var(--dim);
+}
+/* slipstream arrow */
+.draft::before {
+  content: ""; width: 0; height: 0; margin-right: 5px;
+  border-left: 8px solid currentColor;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  opacity: 0.35;
+}
+.draft.on { color: var(--gold); text-shadow: 0 0 10px rgba(255, 192, 97, 0.7); }
+.draft.on::before { opacity: 1; }
+.sector {
+  font-family: var(--tech); font-size: 11.5px; font-weight: bold;
+  letter-spacing: 1.1px; color: #ffb4a0; text-align: right;
+  max-width: 130px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+
+/* ---------- toast: BIGGEST / BOLDEST (race messages) ---------- */
+.toast {
+  position: absolute; left: 50%; top: 124px; transform: translateX(-50%);
+  font-family: var(--disp); font-size: 46px; font-weight: bold;
+  letter-spacing: 3px; white-space: nowrap;
+  color: #fff5d8;
+  text-shadow:
+    0 0 4px rgba(255, 180, 74, 0.9),
+    0 0 26px rgba(255, 150, 60, 0.75),
+    0 4px 0 rgba(0, 0, 0, 0.65);
+  opacity: 0; transition: opacity 0.22s, transform 0.22s;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(-6px); }
+
+.pause-layer {
+  position: absolute; inset: 0; display: none;
+  align-items: center; justify-content: center;
+  background: rgba(3, 9, 12, 0.62);
+}
+.pause-layer.show { display: flex; }
+.pause-card { text-align: center; }
+.pause-card h2 { font-family: var(--disp); font-size: 52px; letter-spacing: 10px; margin: 0; color: #fff; }
+.pause-card p { font-family: var(--tech); font-size: 13px; letter-spacing: 2px; color: var(--dim); }
+
+/* ---- Gate 6 polish: letter-spacing renggang + NOS meter (override, panel colors untouched) ---- */
+.driver-tag { letter-spacing: 1.4px; }
+.driver-tag b { letter-spacing: 1.6px; }
+.objective { letter-spacing: 1.0px; }
+.tide-forecast { letter-spacing: 0.8px; }
+.tide-meta { letter-spacing: 1.5px; }
+#hudDialLabels text { letter-spacing: 0.8px; }
+.speed-num { letter-spacing: 0.5px; }
+.grip-head { letter-spacing: 1.5px; }
+.draft { letter-spacing: 1.6px; }
+.sector { letter-spacing: 1.6px; }
+.meter-k.nos { color: #ffd94d; }
+.meter i.nos { background: linear-gradient(90deg, #f2c33d, #ffd94d 55%, #ff5a1f); }
+.nos-state { font-family: var(--tech); font-size: 10px; font-weight: bold; letter-spacing: 1.4px; color: var(--dim2); width: 78px; text-align: right; white-space: nowrap; }
+.nos-state.on { color: #ffd94d; text-shadow: 0 0 10px rgba(255, 217, 77, 0.8); }
+.nos-state.ready { color: #7ff0e4; }
