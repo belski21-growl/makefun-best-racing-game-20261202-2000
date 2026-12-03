@@ -285,7 +285,11 @@ html, body {
    5. SPEED — ANALOG HALF-CIRCLE SPEEDOMETER (pod shell)
    ========================================================= */
 .speed-panel {
-  left: 50%; transform: translateX(-50%); bottom: 16px; width: 336px;
+  left: 50%; bottom: 16px; width: 336px;
+  /* Whole panel scaled down as one unit (336px * 0.8 => ~269px on screen),
+     anchored at its bottom-center so it stays bottom-center of the HUD. */
+  transform: translateX(-50%) scale(0.8);
+  transform-origin: bottom center;
   padding: 6px 16px 9px;
   --accent: var(--coral);
   border-radius: 104px 104px 8px 8px / 66px 66px 8px 8px;
